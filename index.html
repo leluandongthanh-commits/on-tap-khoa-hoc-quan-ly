@@ -8,6 +8,7 @@
   <title>Ôn Quản Lý · Trắc nghiệm Khoa học quản lý</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="./style.css">
+  <script defer src="./presence-config.js"></script>
   <script defer src="./questions.js"></script>
   <script defer src="./quiz-core.js"></script>
   <script defer src="./app.js"></script>
@@ -79,6 +80,11 @@
               </label>
             </div>
             <label class="shuffle"><input id="shuffle" type="checkbox" checked> Xáo trộn câu hỏi</label>
+            <div class="nickname-field" id="nickname-field" hidden>
+              <label for="quiz-nickname">Biệt danh khi làm bài <span>(không bắt buộc)</span></label>
+              <input id="quiz-nickname" type="text" maxlength="32" aria-describedby="nickname-help">
+              <p id="nickname-help">Khi bạn nhập biệt danh, chủ trang có thể thấy biệt danh và chế độ làm bài của bạn trong lúc bạn mở bài.</p>
+            </div>
             <button class="button button-primary start-button" type="submit">Bắt đầu làm bài <span aria-hidden="true">→</span></button>
           </form>
         </section>
@@ -128,6 +134,10 @@
           <h1 id="quiz-title">Luyện tập</h1>
         </div>
         <div id="timer" class="timer" hidden><span>Thời gian còn lại</span><strong id="time-value"></strong></div>
+      </div>
+      <div id="presence-notice" class="presence-notice" hidden>
+        <span>Đang chia sẻ biệt danh <strong id="presence-name"></strong> với chủ trang</span>
+        <button class="text-link" type="button" id="hide-nickname">Ẩn biệt danh</button>
       </div>
       <div class="quiz-layout">
         <article class="panel quiz-panel">
@@ -183,7 +193,10 @@
   </main>
   <footer class="site-footer shell">
     <span>Ôn Quản Lý</span>
-    <a href="https://github.com/leluandongthanh-commits/on-tap-khoa-hoc-quan-ly" target="_blank" rel="noopener">Mã nguồn trên GitHub <span aria-hidden="true">↗</span></a>
+    <div class="site-footer-links">
+      <a id="presence-dashboard" target="_blank" rel="noopener" hidden>Ai đang làm bài <span aria-hidden="true">↗</span></a>
+      <a href="https://github.com/leluandongthanh-commits/on-tap-khoa-hoc-quan-ly" target="_blank" rel="noopener">Mã nguồn trên GitHub <span aria-hidden="true">↗</span></a>
+    </div>
   </footer>
   <div id="toast" class="toast" role="status" hidden></div>
   <dialog id="confirm-dialog" aria-labelledby="confirm-title">

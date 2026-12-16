@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#f7f6ef">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
+  <title>Ai đang làm bài · Ôn Quản Lý</title>
+  <link rel="stylesheet" href="./dashboard.css">
+  <script defer src="./dashboard.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="shell masthead-content">
+      <a class="brand" href="https://leluandongthanh-commits.github.io/on-tap-khoa-hoc-quan-ly/">
+        <span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span>
+        Ôn Quản Lý
+      </a>
+      <a id="logout" href="/signout-with-chatgpt?return_to=/" target="_top" class="button secondary" hidden>Đăng xuất</a>
+    </div>
+  </header>
+
+  <main class="shell">
+    <div class="hero">
+      <div class="hero-copy">
+        <h1>Ai đang làm bài</h1>
+        <p>Chỉ hiện người đã chọn chia sẻ biệt danh.</p>
+      </div>
+    </div>
+
+    <section class="card login" id="login-view" aria-labelledby="login-title">
+      <h2 id="login-title">Mở bảng theo dõi</h2>
+      <p id="login-message" class="muted" role="status">Đang kiểm tra quyền truy cập…</p>
+      <div class="login-controls">
+        <a id="signin" class="button primary" href="/signin-with-chatgpt?return_to=/" target="_top" hidden>Đăng nhập với ChatGPT</a>
+        <a id="switch-account" class="button primary" href="/signout-with-chatgpt?return_to=/" target="_top" hidden>Đổi tài khoản</a>
+        <button id="retry" class="button secondary" type="button" hidden>Thử lại</button>
+      </div>
+    </section>
+
+    <section id="activity-view" hidden aria-labelledby="activity-title">
+      <h2 class="visually-hidden" id="activity-title" tabindex="-1">Hoạt động hiện tại</h2>
+      <dl class="stats">
+        <div class="card stat total"><dt>Đang làm bài</dt><dd id="total">0</dd></div>
+        <div class="card stat"><dt>Luyện tập</dt><dd id="practice">0</dd></div>
+        <div class="card stat"><dt>Thi thử</dt><dd id="exam">0</dd></div>
+      </dl>
+      <section class="card roster" aria-labelledby="roster-title">
+        <div class="roster-header">
+          <div>
+            <h2 id="roster-title">Phiên đang hoạt động</h2>
+            <p id="last-updated" class="muted"></p>
+          </div>
+          <button id="refresh" class="button secondary" type="button">Cập nhật</button>
+        </div>
+        <p class="error" id="activity-message" role="status" hidden></p>
+        <p id="empty" class="empty muted" hidden>Chưa có người chia sẻ biệt danh đang làm bài.</p>
+        <table id="roster-table" hidden>
+          <thead><tr><th scope="col">Biệt danh</th><th scope="col">Chế độ</th><th scope="col">Hoạt động gần nhất</th></tr></thead>
+          <tbody id="roster-rows"></tbody>
+        </table>
+      </section>
+    </section>
+
+    <noscript>Vui lòng bật JavaScript để xem hoạt động.</noscript>
+  </main>
+</body>
+</html>

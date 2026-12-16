@@ -6,6 +6,7 @@ Trang trắc nghiệm tiếng Việt để ôn tập môn Khoa học quản lý.
 - Luyện tập với phản hồi sau mỗi câu hoặc thi thử với đồng hồ tùy chọn.
 - Xem điểm và đáp án cuối bài, làm lại các câu sai hoặc bỏ trống.
 - Tra cứu ngân hàng bằng từ khóa hoặc số câu. Tiến độ được lưu trong trình duyệt khi trình duyệt cho phép.
+- Người học có thể chia sẻ biệt danh cho phiên đang làm. Bảng **Ai đang làm bài** dành cho tài khoản chủ trang. [Xem mã dịch vụ](presence-service/).
 
 ## Chạy trên máy
 

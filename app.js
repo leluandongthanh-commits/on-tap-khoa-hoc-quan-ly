@@ -11,6 +11,8 @@
   const routes = { '#on-tap': 'home', '#ngan-hang': 'bank', '#bai-lam': 'quiz', '#ket-qua': 'results' };
   const form = byId('setup-form');
   const dialog = byId('confirm-dialog');
+  const presenceBase = getPresenceBase();
+  const presenceUrl = presenceBase ? new URL('api/presence', presenceBase) : null;
 
   let session = readSession();
   let questions = session ? core.getQuestions(bank, session) : [];
@@ -19,6 +21,8 @@
   let confirmAction;
   let toastTimer;
   let lastTimeText;
+  let presenceId;
+  let presenceTimer;
 
   const scopeRanges = [];
   const lastSourceNumber = Math.max(...bank.map(question => question.sourceNumber));
@@ -28,7 +32,9 @@
 
   function readSession() {
     try {
-      return core.restoreSession(bank, JSON.parse(localStorage.getItem(storageKey)));
+      const saved = core.restoreSession(bank, JSON.parse(localStorage.getItem(storageKey)));
+      if (saved?.nickname) saved.nickname = normalizeNickname(saved.nickname);
+      return saved;
     } catch {
       return null;
     }
@@ -40,6 +46,62 @@
     } catch {
       // Continue the session in memory when browser storage is unavailable.
     }
+  }
+
+  function getPresenceBase() {
+    if (location.protocol === 'file:' || !globalThis.PRESENT_QUIZ_API || !globalThis.crypto?.randomUUID) return null;
+    try {
+      const base = new URL(globalThis.PRESENT_QUIZ_API);
+      const localHttp = base.protocol === 'http:' && base.hostname === 'localhost' && location.hostname === 'localhost';
+      if (base.protocol !== 'https:' && !localHttp) return null;
+      base.pathname = `${base.pathname.replace(/\/$/, '')}/`;
+      return base;
+    } catch {
+      return null;
+    }
+  }
+
+  function normalizeNickname(value) {
+    if (typeof value !== 'string') return '';
+    return [...value.normalize('NFC').replace(/\s+/gu, ' ').trim()].slice(0, 32).join('');
+  }
+
+  function postPresence(data) {
+    // A lightweight cross-origin signal. Expiry on the server covers interrupted connections.
+    fetch(presenceUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+      body: JSON.stringify(data),
+      credentials: 'omit',
+      keepalive: true,
+      referrerPolicy: 'no-referrer',
+    }).catch(() => {});
+  }
+
+  function stopPresence() {
+    if (!presenceId) return;
+    const id = presenceId;
+    presenceId = undefined;
+    clearInterval(presenceTimer);
+    postPresence({ id, action: 'leave' });
+  }
+
+  function syncPresence() {
+    const nickname = session?.nickname;
+    const sharing = Boolean(presenceUrl && currentView === 'quiz' && nickname && !session.finished);
+    byId('presence-notice').hidden = !sharing;
+    byId('presence-name').textContent = sharing ? nickname : '';
+
+    if (!sharing || document.visibilityState !== 'visible') {
+      stopPresence();
+      return;
+    }
+    if (presenceId) return;
+
+    presenceId = crypto.randomUUID();
+    const report = () => postPresence({ id: presenceId, nickname, mode: session.mode });
+    report();
+    presenceTimer = setInterval(report, 25_000);
   }
 
   function makeElement(tag, className, text) {
@@ -102,6 +164,7 @@
     if (currentView === 'bank') renderBank();
     if (currentView === 'quiz') renderQuiz();
     if (currentView === 'results') renderResults();
+    syncPresence();
 
     if (previousView !== currentView) {
       window.scrollTo(0, 0);
@@ -122,8 +185,11 @@
     byId('resume').textContent = session.finished ? 'Xem kết quả →' : 'Tiếp tục →';
   }
 
-  function start(config) {
+  function start(config, nickname = '') {
+    stopPresence();
     session = core.createSession(bank, config);
+    if (nickname) session.nickname = nickname;
+    byId('quiz-nickname').value = '';
     questions = core.getQuestions(bank, session);
     byId('review-missed').checked = true;
     lastTimeText = undefined;
@@ -269,6 +335,8 @@
     if (session.finished) return;
     session.finished = true;
     session.timedOut = timedOut;
+    delete session.nickname;
+    syncPresence();
     saveSession();
     if (dialog.open) {
       confirmAction = null;
@@ -396,6 +464,19 @@
     byId('main').focus();
   });
   byId('bank-size').textContent = bank.length;
+  byId('nickname-field').hidden = !presenceUrl;
+  if (presenceBase) {
+    const dashboard = byId('presence-dashboard');
+    dashboard.href = presenceBase.href;
+    dashboard.hidden = false;
+  }
+  byId('hide-nickname').addEventListener('click', () => {
+    delete session.nickname;
+    saveSession();
+    syncPresence();
+    byId('question-title').focus({ preventScroll: true });
+    showToast('Đã ẩn biệt danh cho bài này.');
+  });
   fillScope(byId('scope'));
   fillScope(byId('bank-scope'));
   updateCounts();
@@ -407,6 +488,7 @@
   form.addEventListener('submit', event => {
     event.preventDefault();
     const mode = form.elements.mode.value;
+    const nickname = presenceUrl ? normalizeNickname(byId('quiz-nickname').value) : '';
     const selected = scopedQuestions(byId('scope').value);
     const countValue = byId('question-count').value;
     const config = {
@@ -417,9 +499,9 @@
       shuffle: byId('shuffle').checked,
     };
     if (session && !session.finished && session.answers.some(answer => answer !== null)) {
-      requestConfirmation('Bắt đầu đề mới?', 'Bài đang làm sẽ được thay bằng đề mới.', 'Bắt đầu đề mới', () => start(config));
+      requestConfirmation('Bắt đầu đề mới?', 'Bài đang làm sẽ được thay bằng đề mới.', 'Bắt đầu đề mới', () => start(config, nickname));
     } else {
-      start(config);
+      start(config, nickname);
     }
   });
   dialog.addEventListener('close', () => {
@@ -468,6 +550,9 @@
     if (event.key.length === 1 && index >= 0) choose(index);
   });
   window.addEventListener('hashchange', renderRoute);
+  document.addEventListener('visibilitychange', syncPresence);
+  window.addEventListener('pagehide', stopPresence);
+  window.addEventListener('pageshow', syncPresence);
   window.addEventListener('focus', updateTimer);
   setInterval(updateTimer, 250);
   renderRoute();

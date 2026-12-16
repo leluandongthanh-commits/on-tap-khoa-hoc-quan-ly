@@ -292,7 +292,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--forest); }
 .controls:has(#duration-field:not([hidden])) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .controls > label, .bank-filters label { display: grid; gap: 0.35rem; }
 
-select, input[type="search"] {
+select, input[type="search"], #quiz-nickname {
   width: 100%;
   min-width: 0;
   min-height: 2.75rem;
@@ -319,6 +319,19 @@ input[type="search"]::placeholder { color: var(--muted); }
 
 .shuffle { margin-block: 0.9rem 1.15rem; }
 .shuffle input, .review-header input { width: 1rem; height: 1rem; margin: 0; }
+
+.nickname-field {
+  display: grid;
+  gap: 0.35rem;
+  margin-bottom: 1.1rem;
+  font-size: 0.85rem;
+}
+
+.nickname-field label { font-weight: 710; }
+.nickname-field label span, .nickname-field p { color: var(--muted); font-weight: 400; }
+.nickname-field p { max-width: 57ch; font-size: 0.8rem; }
+#quiz-nickname { max-width: 22rem; }
+
 .start-button { min-width: 10.5rem; }
 .start-button span { margin-left: auto; }
 
@@ -362,6 +375,25 @@ input[type="search"]::placeholder { color: var(--muted); }
 }
 
 .text-link:hover { text-decoration: underline; }
+
+.presence-notice {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.45rem 1rem;
+  margin-bottom: 1rem;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 0.55rem;
+  background: var(--tint);
+  color: var(--muted);
+  font-size: 0.82rem;
+  overflow-wrap: anywhere;
+}
+
+.presence-notice strong { color: var(--ink); }
+.presence-notice button { padding: 0.25rem 0; border: 0; background: transparent; cursor: pointer; }
 
 .page-head { margin-block: clamp(1.75rem, 5vw, 3.1rem) 1.4rem; }
 .page-head h1 { margin-block: 0.55rem 0.18rem; font-size: clamp(2.35rem, 6vw, 4.2rem); line-height: 1.02; }
@@ -627,6 +659,7 @@ progress::-moz-progress-bar { border-radius: 2rem; background: var(--good); }
 
 .site-footer a { text-decoration-thickness: 1px; text-underline-offset: 0.2rem; }
 .site-footer a:hover { color: var(--forest); }
+.site-footer-links { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; }
 
 .toast {
   position: fixed;
